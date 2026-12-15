@@ -24,7 +24,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.tab,.btn{border:0;bo
 <section class="stats">
  <div class="stat"><span>Overall completion</span><b id="pct">0%</b><div class="bar"><i id="bar"></i></div></div>
  <div class="stat"><span>Recorded quiz score</span><b>4.5/6</b><span>Sessions 1 and 2</span></div>
- <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/15</b></div>
+ <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/16</b></div>
  <div class="stat"><span>Sessions completed</span><b id="sessioncount">2/3</b><span>Session 3 awaiting assessment</span></div>
 </section>
 <nav><button class="tab active" data-view="overview">Overview</button><button class="tab" data-view="s1">Session 1</button><button class="tab" data-view="s2">Session 2</button><button class="tab" data-view="s3">Session 3</button><button class="tab" data-view="record">Scores & notes</button></nav>
@@ -261,6 +261,7 @@ for epoch in range(1, 101):
 
 print("Final predictions:\\n", model(inputs).detach())</pre></div>
  <div class="callout"><b>Experiment:</b> run it and observe how loss changes. The exact values depend on initialisation and settings; the purpose is to see the full training sequence working end to end.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s2f">Completed the full mini training loop and observed the loss across epochs.</label>
  <h3>Knowledge check</h3><div id="quiz2"></div><div class="actions"><button class="btn" onclick="grade(2)">Check answers</button><button class="btn secondary" onclick="resetQuiz(2)">Reset</button></div><div class="callout" id="result2" hidden></div>
  </div></section>
 <section class="view" id="s3"><div class="card"><span class="tag pending">Awaiting assessment</span><h2 style="margin-top:10px">Session 3 · Tokenisation & embeddings</h2><p class="muted">Follow text as it becomes token IDs and then vectors that enter the model.</p>
