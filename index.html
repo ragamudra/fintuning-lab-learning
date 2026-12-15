@@ -19,20 +19,21 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.tab,.btn{border:0;bo
 
 </style></head>
 <body>
-<header><div><small>Personal study tracker · Modules 1–3</small><h1>LLM Fine-Tuning Learning Dashboard</h1><p>A hands-on record of your concepts, lab experiments, quiz scores and notes. Progress is saved in this browser on this device.</p></div></header>
+<header><div><small>Personal study tracker · Modules 1–4</small><h1>LLM Fine-Tuning Learning Dashboard</h1><p>A hands-on record of your concepts, lab experiments, quiz scores and notes. Progress is saved in this browser on this device.</p></div></header>
 <main>
 <section class="stats">
  <div class="stat"><span>Overall completion</span><b id="pct">0%</b><div class="bar"><i id="bar"></i></div></div>
  <div class="stat"><span>Recorded quiz score</span><b>4.5/6</b><span>Sessions 1 and 2</span></div>
- <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/16</b></div>
- <div class="stat"><span>Sessions completed</span><b id="sessioncount">2/3</b><span>Session 3 awaiting assessment</span></div>
+ <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/23</b></div>
+ <div class="stat"><span>Sessions completed</span><b id="sessioncount">2/4</b><span>Sessions 3 and 4 awaiting assessment</span></div>
 </section>
-<nav><button class="tab active" data-view="overview">Overview</button><button class="tab" data-view="s1">Session 1</button><button class="tab" data-view="s2">Session 2</button><button class="tab" data-view="s3">Session 3</button><button class="tab" data-view="record">Scores & notes</button></nav>
+<nav><button class="tab active" data-view="overview">Overview</button><button class="tab" data-view="s1">Session 1</button><button class="tab" data-view="s2">Session 2</button><button class="tab" data-view="s3">Session 3</button><button class="tab" data-view="s4">Session 4</button><button class="tab" data-view="record">Scores & notes</button></nav>
 <section class="view active" id="overview">
  <div class="card"><h2>Your learning record</h2><p class="muted">Initial scores are reconstructed from our discussion, not from a fresh quiz attempt.</p><div class="sessions">
   <div class="card session" data-open="s1"><span class="tag done">Complete</span><h3>1. Tensors & parameters</h3><div class="bigscore">2.5/3</div><p class="muted">Your answer identified weights; bias is trainable too.</p></div>
   <div class="card session" data-open="s2"><span class="tag done">Complete · revise</span><h3>2. Learning & backpropagation</h3><div class="bigscore">2/3</div><p class="muted">Revisit why gradients are cleared between batches.</p></div>
   <div class="card session" data-open="s3"><span class="tag pending">In progress</span><h3>3. Tokenisation & embeddings</h3><div class="bigscore">—</div><p class="muted">Experiments introduced; knowledge check is pending.</p></div>
+  <div class="card session" data-open="s4"><span class="tag pending" id="overview4tag">New session</span><h3>4. Transformers & attention</h3><div class="bigscore" id="overview4score">7 lab exercises</div><p class="muted">Q/K/V, causal masking, multi-head attention and a Transformer block.</p></div>
  </div></div>
  <div class="card" style="margin-top:14px"><h2>Recommended next actions</h2>
  <label class="todo"><input type="checkbox" class="todoCheck" data-id="t1">Revisit why <code>optimizer.zero_grad()</code> is needed.</label>
@@ -380,9 +381,243 @@ print("One token vector shape:", one_vector.shape)</pre></div>
  <div class="callout"><b>Precision on embeddings:</b> The embedding matrix is initialised when the model is created and its values are learned during training. At inference, token IDs retrieve rows from the trained matrix. The tokenizer itself does not generate embedding vectors.</div>
  <h3>Knowledge check</h3><div id="quiz3"></div><div class="actions"><button class="btn" onclick="grade(3)">Check answers</button><button class="btn secondary" onclick="resetQuiz(3)">Reset</button></div><div class="callout" id="result3" hidden></div>
  </div></section>
-<section class="view" id="record"><div class="card"><h2>Score history</h2><table><thead><tr><th>Session</th><th>Conversation score</th><th>Dashboard quiz</th><th>Status</th></tr></thead><tbody><tr><td>1 · Tensors</td><td>2.5 / 3</td><td id="score1">Not attempted</td><td>Complete</td></tr><tr><td>2 · Learning</td><td>2 / 3</td><td id="score2">Not attempted</td><td>Complete · revise</td></tr><tr><td>3 · Tokens</td><td>Not assessed</td><td id="score3">Not attempted</td><td>In progress</td></tr></tbody></table></div>
+<section class="view" id="s4"><div class="card">
+ <span class="tag pending" id="session4tag">Ready to study</span>
+ <h2 style="margin-top:10px">Session 4 · Transformers & self-attention</h2>
+ <p class="muted">Understand how a decoder-only Transformer processes tokens, lets each position use information from earlier positions, and builds contextual representations.</p>
+ <div class="concept"><b>The decoder-only flow:</b> token IDs → token embeddings + positional information (Qwen uses RoPE) → repeated Transformer blocks → final normalisation → vocabulary logits → next-token probabilities.</div>
+ <div class="concept"><b>One Transformer block:</b> causal multi-head self-attention → residual connection → LayerNorm/MLP sublayer (in this lesson, pre-norm) → residual connection. Real models have additional implementation details.</div>
+ <div class="concept"><b>Q, K and V:</b> Query represents what a position is looking for; Key represents what each position offers for matching; Value is the information mixed into the output. Learned linear projections create Q, K and V from the input representations.</div>
+ <div class="callout"><b>Scaled dot-product attention</b><br><code>Attention(Q, K, V) = softmax((Q × Kᵀ) / √dₖ) × V</code><br>The softmax turns similarity scores into weights. A causal mask blocks attention to future tokens before softmax is applied.</div>
+
+ <h3>Exercise 1 · Inspect the Transformer configuration of Qwen</h3>
+ <p class="muted">This reads the model configuration without loading the full model weights. It helps connect the architecture terms to a real model.</p>
+ <div class="code-card"><div class="code-head"><b>Colab cell 1 · Inspect Qwen3-0.6B configuration</b><button class="copy-btn" onclick="copyCode('s4code1', this)">Copy code</button></div><pre id="s4code1">!pip install -q transformers
+
+from transformers import AutoConfig
+
+config = AutoConfig.from_pretrained("Qwen/Qwen3-0.6B")
+
+fields = [
+    "hidden_size",
+    "num_hidden_layers",
+    "num_attention_heads",
+    "num_key_value_heads",
+    "intermediate_size",
+    "vocab_size"
+]
+
+for field in fields:
+    print(f"{field}: {getattr(config, field, 'not present')}")</pre></div>
+ <div class="callout"><b>Interpretation:</b> hidden size is the model representation width; layers is the number of repeated Transformer blocks; attention heads is the number of query heads; key/value heads can be fewer in grouped-query attention; intermediate size is the MLP's expanded width.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4a">Completed Exercise 1 and identified the main configuration fields.</label>
+
+ <h3>Exercise 2 · Create Q, K and V projections</h3>
+ <p class="muted">Start with a sequence of 4 token representations. Three learned linear layers project each representation into Query, Key and Value spaces. We use small dimensions to make the shapes easy to inspect.</p>
+ <div class="code-card"><div class="code-head"><b>Colab cell 2 · QKV projections</b><button class="copy-btn" onclick="copyCode('s4code2', this)">Copy code</button></div><pre id="s4code2">import torch
+import torch.nn as nn
+
+torch.manual_seed(7)
+
+seq_len = 4
+d_model = 8
+d_k = 4
+d_v = 4
+
+# Four token representations, each with 8 features
+X = torch.randn(seq_len, d_model)
+
+Wq = nn.Linear(d_model, d_k, bias=False)
+Wk = nn.Linear(d_model, d_k, bias=False)
+Wv = nn.Linear(d_model, d_v, bias=False)
+
+Q = Wq(X)
+K = Wk(X)
+V = Wv(X)
+
+print("X:", X.shape)
+print("Q:", Q.shape)
+print("K:", K.shape)
+print("V:", V.shape)</pre></div>
+ <div class="callout"><b>Expected shapes:</b> <code>X = [4, 8]</code>; <code>Q = [4, 4]</code>; <code>K = [4, 4]</code>; <code>V = [4, 4]</code>. These projection layers are trainable parameters. Q, K and V are not three separate token IDs.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4b">Completed Exercise 2 and verified the Q, K and V projection shapes.</label>
+
+ <h3>Exercise 3 · Calculate attention scores and mix values</h3>
+ <p class="muted">Each query is compared with all keys. Dividing by the square root of the key dimension keeps score magnitudes under control. Softmax creates a distribution of attention weights; those weights are used to combine the values.</p>
+ <div class="code-card"><div class="code-head"><b>Colab cell 3 · Scaled dot-product attention</b><button class="copy-btn" onclick="copyCode('s4code3', this)">Copy code</button></div><pre id="s4code3">import math
+import torch
+
+# Continue from Exercise 2: Q, K and V already exist
+scores = (Q @ K.T) / math.sqrt(d_k)
+attention_weights = torch.softmax(scores, dim=-1)
+attention_output = attention_weights @ V
+
+print("Attention score shape:", scores.shape)
+print("Attention weights:\\n", attention_weights)
+print("Row sums:", attention_weights.sum(dim=-1))
+print("Attention output shape:", attention_output.shape)</pre></div>
+ <div class="callout"><b>What to notice:</b> each row of the weights sums to approximately 1. Each output row is a weighted combination of the Value vectors. For now every position can see every other position; the next exercise adds the causal restriction.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4c">Completed Exercise 3 and verified that attention-weight rows sum to 1.</label>
+
+ <h3>Exercise 4 · Apply a causal mask</h3>
+ <p class="muted">An autoregressive language model must not use future tokens when predicting the next token. The upper triangle of the score matrix is therefore masked before softmax.</p>
+ <div class="code-card"><div class="code-head"><b>Colab cell 4 · Causal masking</b><button class="copy-btn" onclick="copyCode('s4code4', this)">Copy code</button></div><pre id="s4code4">import torch
+
+# Continue from Exercise 3: scores already exist
+seq_len = scores.shape[0]
+
+# True entries are future positions that must be blocked
+future_mask = torch.triu(
+    torch.ones(seq_len, seq_len, dtype=torch.bool),
+    diagonal=1
+)
+
+masked_scores = scores.masked_fill(future_mask, float("-inf"))
+causal_weights = torch.softmax(masked_scores, dim=-1)
+causal_output = causal_weights @ V
+
+print("Future-position mask (1 means blocked):\\n", future_mask.int())
+print("Causal attention weights:\\n", causal_weights)
+print("Future attention weights (must be zero):\\n",
+      causal_weights.masked_select(future_mask))
+print("Causal output shape:", causal_output.shape)</pre></div>
+ <div class="callout"><b>What to notice:</b> token position 0 can attend only to itself; position 1 can attend to positions 0 and 1; later positions can use the tokens before them. No position can look ahead.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4d">Completed Exercise 4 and confirmed future-token attention weights are zero.</label>
+
+ <h3>Exercise 5 · Build multi-head causal self-attention</h3>
+ <p class="muted">Now implement the mechanism as a reusable PyTorch module. Each head gets a smaller slice of the representation. The heads are concatenated and passed through an output projection. This is a compact teaching implementation, not a full production implementation.</p>
+ <div class="code-card"><div class="code-head"><b>Colab cell 5 · Multi-head attention module</b><button class="copy-btn" onclick="copyCode('s4code5', this)">Copy code</button></div><pre id="s4code5">import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class MultiHeadSelfAttention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        assert d_model % n_heads == 0
+
+        self.d_model = d_model
+        self.n_heads = n_heads
+        self.head_dim = d_model // n_heads
+
+        # One projection creates Q, K and V together
+        self.qkv = nn.Linear(d_model, 3 * d_model)
+        self.out_proj = nn.Linear(d_model, d_model)
+
+    def forward(self, x):
+        batch_size, seq_len, d_model = x.shape
+
+        qkv = self.qkv(x)
+        qkv = qkv.reshape(
+            batch_size, seq_len, 3,
+            self.n_heads, self.head_dim
+        )
+        qkv = qkv.permute(2, 0, 3, 1, 4)
+        Q, K, V = qkv.unbind(dim=0)
+
+        scores = (Q @ K.transpose(-2, -1)) / math.sqrt(self.head_dim)
+
+        future_mask = torch.triu(
+            torch.ones(seq_len, seq_len, device=x.device, dtype=torch.bool),
+            diagonal=1
+        )
+        scores = scores.masked_fill(future_mask, float("-inf"))
+
+        weights = F.softmax(scores, dim=-1)
+        attended = weights @ V
+
+        # Join the heads back into the model representation width
+        attended = attended.transpose(1, 2).contiguous()
+        attended = attended.reshape(batch_size, seq_len, d_model)
+
+        return self.out_proj(attended), weights
+
+
+# Test the module
+x = torch.randn(2, 5, 16)  # batch=2, tokens=5, features=16
+attention = MultiHeadSelfAttention(d_model=16, n_heads=4)
+
+output, weights = attention(x)
+
+print("Input:", x.shape)
+print("Output:", output.shape)
+print("Attention weights:", weights.shape)</pre></div>
+ <div class="callout"><b>Expected shapes:</b> output <code>[2, 5, 16]</code>; weights <code>[2, 4, 5, 5]</code> (batch, heads, query positions, key positions). Four heads each learn a different attention pattern.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4e">Completed Exercise 5 and verified the multi-head output and attention-weight shapes.</label>
+
+ <h3>Exercise 6 · Add residual connections, LayerNorm and the MLP</h3>
+ <p class="muted">The attention sublayer is followed by a residual addition. A position-wise feed-forward MLP then processes each token representation, followed by another residual addition. This example uses a pre-normalisation layout: LayerNorm is applied before each sublayer.</p>
+ <div class="code-card"><div class="code-head"><b>Colab cell 6 · Transformer block</b><button class="copy-btn" onclick="copyCode('s4code6', this)">Copy code</button></div><pre id="s4code6">import torch
+import torch.nn as nn
+
+class TransformerBlock(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+
+        self.ln1 = nn.LayerNorm(d_model)
+        self.attention = MultiHeadSelfAttention(d_model, n_heads)
+
+        self.ln2 = nn.LayerNorm(d_model)
+        self.mlp = nn.Sequential(
+            nn.Linear(d_model, 4 * d_model),
+            nn.GELU(),
+            nn.Linear(4 * d_model, d_model)
+        )
+
+    def forward(self, x):
+        # Attention sublayer plus residual connection
+        attention_output, attention_weights = self.attention(self.ln1(x))
+        x = x + attention_output
+
+        # Position-wise MLP plus residual connection
+        mlp_output = self.mlp(self.ln2(x))
+        x = x + mlp_output
+
+        return x, attention_weights</pre></div>
+ <div class="callout"><b>What each part does:</b> LayerNorm normalises features; the residual addition carries the incoming representation forward alongside the sublayer result; the MLP expands and then projects each token's features back to <code>d_model</code>. The MLP is applied independently at each sequence position.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4f">Completed Exercise 6 and understood the two residual paths and the MLP dimensions.</label>
+
+ <h3>Exercise 7 · Run the complete Transformer block</h3>
+ <p class="muted">Run after Exercise 5 and Exercise 6. Confirm that the block preserves the input shape and that causal attention still blocks future positions.</p>
+ <div class="code-card"><div class="code-head"><b>Colab cell 7 · End-to-end block test</b><button class="copy-btn" onclick="copyCode('s4code7', this)">Copy code</button></div><pre id="s4code7">import torch
+
+torch.manual_seed(7)
+
+batch_size = 2
+seq_len = 6
+d_model = 16
+n_heads = 4
+
+tokens_as_vectors = torch.randn(batch_size, seq_len, d_model)
+block = TransformerBlock(d_model=d_model, n_heads=n_heads)
+
+block_output, attention_weights = block(tokens_as_vectors)
+
+future_mask = torch.triu(
+    torch.ones(seq_len, seq_len, dtype=torch.bool),
+    diagonal=1
+)
+future_weights = attention_weights.masked_select(
+    future_mask[None, None, :, :]
+)
+
+print("Input shape:", tokens_as_vectors.shape)
+print("Block output shape:", block_output.shape)
+print("Attention weights shape:", attention_weights.shape)
+print("Maximum future attention weight:", future_weights.abs().max().item())
+
+assert block_output.shape == tokens_as_vectors.shape
+assert torch.allclose(future_weights, torch.zeros_like(future_weights))</pre></div>
+ <div class="callout"><b>Success criteria:</b> input and output shapes are both <code>[2, 6, 16]</code>; attention weights have shape <code>[2, 4, 6, 6]</code>; the maximum future attention weight should be zero.</div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4g">Completed Exercise 7 and passed both shape and causal-mask assertions.</label>
+
+ <h3>Knowledge check</h3><div id="quiz4"></div>
+ <div class="actions"><button class="btn" onclick="grade(4)">Check answers</button><button class="btn secondary" onclick="resetQuiz(4)">Reset</button></div>
+ <div class="callout" id="result4" hidden></div>
+ </div></section>
+<section class="view" id="record"><div class="card"><h2>Score history</h2><table><thead><tr><th>Session</th><th>Conversation score</th><th>Dashboard quiz</th><th>Status</th></tr></thead><tbody><tr><td>1 · Tensors</td><td>2.5 / 3</td><td id="score1">Not attempted</td><td>Complete</td></tr><tr><td>2 · Learning</td><td>2 / 3</td><td id="score2">Not attempted</td><td>Complete · revise</td></tr><tr><td>3 · Tokens</td><td>Not assessed</td><td id="score3">Not attempted</td><td>In progress</td></tr><tr><td>4 · Transformers</td><td>Not assessed</td><td id="score4">Not attempted</td><td>In progress</td></tr></tbody></table></div>
  <div class="card" style="margin-top:14px"><h2>Your lab notes</h2><p class="muted">Notes are saved automatically in this browser.</p><textarea id="notes" class="note" placeholder="Record outputs, mistakes, insights or questions to revisit..."></textarea><div class="actions"><button class="btn secondary" onclick="exportProgress()">Export progress</button><button class="btn danger" onclick="clearProgress()">Clear saved progress</button></div></div>
-</section><footer>LLM Fine-Tuning Learning Dashboard · Sessions 1–3 · Saved locally in this browser</footer>
+</section><footer>LLM Fine-Tuning Learning Dashboard · Sessions 1–4 · Saved locally in this browser</footer>
 </main>
 <script>
 const KEY='llm-finetuning-dashboard-v1';
@@ -403,7 +638,15 @@ const qs={
  ['Are token IDs numerical measurements of semantic meaning?',['Yes, larger IDs mean more meaning','No, they are vocabulary identifiers','They are attention scores'],1,'A token ID is an index into the vocabulary; its numeric magnitude has no inherent semantic meaning.'],
  ['Where does the initial embedding vector used by a pre-trained model come from?',['A learned embedding matrix in the model','The tokenizer randomly generates a vector each time','The context window'],0,'The token ID selects a row from the model embedding matrix. Its values were learned during training.'],
  ['Does the initial embedding alone fully represent a token meaning in its sentence?',['Yes, it is fully contextualised','No, transformer layers contextualise representations using surrounding tokens','Only the tokenizer adds context'],1,'Transformer layers, including attention, build contextual representations.']
-]};
+]};,
+4:[
+ ['What do Query, Key and Value projections do in self-attention?',['They retrieve token IDs from the tokenizer','Queries are compared with keys; the resulting weights mix the value vectors','They split the vocabulary into three parts'],1,'Queries are matched against keys. The attention weights determine how values are combined.'],
+ ['Why divide QKᵀ by the square root of the key dimension?',['To keep dot-product magnitudes controlled before softmax','To make the sequence shorter','To remove the need for positional information'],0,'Scaling helps prevent large dot products from making softmax excessively peaked.'],
+ ['What does a causal mask enforce?',['Every token can attend to every future token','A token can attend only to itself and earlier positions','Only the first token can attend to itself'],1,'Autoregressive prediction must not use future tokens.'],
+ ['What happens in multi-head attention after each head computes its result?',['The heads are concatenated and passed through an output projection','Only the first head is kept','The head results are converted into token IDs'],0,'The per-head results are joined back to the model width and projected.'],
+ ['Why use a residual connection around an attention or MLP sublayer?',['It replaces the attention weights','It adds the incoming representation to the sublayer output, providing a direct information path','It changes the vocabulary size'],1,'The residual path preserves a direct route for information and supports optimisation of deep networks.'],
+ ['What does the position-wise MLP do in a Transformer block?',['Mixes information across future token positions','Processes each token position independently across its feature dimensions','Performs tokenisation'],1,'Attention mixes information across sequence positions. The MLP then transforms features independently at each position.']
+]
 function copyCode(id, button){
   const code = document.getElementById(id).innerText;
   const original = button.textContent;
@@ -417,12 +660,17 @@ function grade(n){let correct=0,answered=0;qs[n].forEach((q,i)=>{const c=documen
 function resetQuiz(n){qs[n].forEach((q,i)=>{document.querySelectorAll('input[name="q'+n+'_'+i+'"]').forEach(x=>x.checked=false);const f=document.getElementById('fb'+n+'_'+i);f.className='feedback';f.textContent=''});document.getElementById('result'+n).hidden=true}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));updateStats()}
 function load(){try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}document.querySelectorAll('.exp').forEach(x=>x.checked=!!state.checks[x.dataset.id]);document.querySelectorAll('.todoCheck').forEach(x=>x.checked=!!state.todos[x.dataset.id]);document.getElementById('notes').value=state.notes||'';renderScores();updateStats()}
-function renderScores(){[1,2,3].forEach(n=>{const el=document.getElementById('score'+n);if(el)el.textContent=state.scores[n]?state.scores[n].score+'/'+state.scores[n].total:'Not attempted'})}
-function updateStats(){const all=[...document.querySelectorAll('.exp')],done=all.filter(x=>state.checks[x.dataset.id]).length,todos=[...document.querySelectorAll('.todoCheck')],td=todos.filter(x=>state.todos[x.dataset.id]).length;const p=Math.round((done+td)/(all.length+todos.length)*100);document.getElementById('pct').textContent=p+'%';document.getElementById('bar').style.width=p+'%';document.getElementById('expcount').textContent=done+'/'+all.length;document.getElementById('sessioncount').textContent=(state.scores[3]?'3':'2')+'/3'}
+function renderScores(){[1,2,3,4].forEach(n=>{const el=document.getElementById('score'+n);if(el)el.textContent=state.scores[n]?state.scores[n].score+'/'+state.scores[n].total:'Not attempted'})}
+function updateStats(){const all=[...document.querySelectorAll('.exp')],done=all.filter(x=>state.checks[x.dataset.id]).length,todos=[...document.querySelectorAll('.todoCheck')],td=todos.filter(x=>state.todos[x.dataset.id]).length;const p=Math.round((done+td)/(all.length+todos.length)*100);document.getElementById('pct').textContent=p+'%';document.getElementById('bar').style.width=p+'%';document.getElementById('expcount').textContent=done+'/'+all.length;document.getElementById('sessioncount').textContent=(2+[3,4].filter(n=>!!state.scores[n]).length)+'/4';
+const s4tag=document.getElementById('session4tag');
+const o4tag=document.getElementById('overview4tag');
+const o4score=document.getElementById('overview4score');
+if(state.scores[4]){s4tag.textContent='Quiz assessed';s4tag.className='tag done';o4tag.textContent='Assessed';o4tag.className='tag done';o4score.textContent=state.scores[4].score+'/'+state.scores[4].total+' quiz score'}
+}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.open)));
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.exp').forEach(x=>x.addEventListener('change',()=>{state.checks[x.dataset.id]=x.checked;save()}));document.querySelectorAll('.todoCheck').forEach(x=>x.addEventListener('change',()=>{state.todos[x.dataset.id]=x.checked;save()}));document.getElementById('notes').addEventListener('input',e=>{state.notes=e.target.value;save()});
 function exportProgress(){const a=document.createElement('a'),blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='llm-finetuning-progress.json';a.click();URL.revokeObjectURL(a.href)}
 function clearProgress(){if(confirm('Clear all saved checkmarks, quiz scores and notes in this browser?')){localStorage.removeItem(KEY);location.reload()}}
-[1,2,3].forEach(renderQuiz);load();
+[1,2,3,4].forEach(renderQuiz);load();
 </script></body></html>
