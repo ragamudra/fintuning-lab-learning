@@ -638,7 +638,7 @@ const qs={
  ['Are token IDs numerical measurements of semantic meaning?',['Yes, larger IDs mean more meaning','No, they are vocabulary identifiers','They are attention scores'],1,'A token ID is an index into the vocabulary; its numeric magnitude has no inherent semantic meaning.'],
  ['Where does the initial embedding vector used by a pre-trained model come from?',['A learned embedding matrix in the model','The tokenizer randomly generates a vector each time','The context window'],0,'The token ID selects a row from the model embedding matrix. Its values were learned during training.'],
  ['Does the initial embedding alone fully represent a token meaning in its sentence?',['Yes, it is fully contextualised','No, transformer layers contextualise representations using surrounding tokens','Only the tokenizer adds context'],1,'Transformer layers, including attention, build contextual representations.']
-]};,
+],
 4:[
  ['What do Query, Key and Value projections do in self-attention?',['They retrieve token IDs from the tokenizer','Queries are compared with keys; the resulting weights mix the value vectors','They split the vocabulary into three parts'],1,'Queries are matched against keys. The attention weights determine how values are combined.'],
  ['Why divide QKᵀ by the square root of the key dimension?',['To keep dot-product magnitudes controlled before softmax','To make the sequence shorter','To remove the need for positional information'],0,'Scaling helps prevent large dot products from making softmax excessively peaked.'],
@@ -646,7 +646,7 @@ const qs={
  ['What happens in multi-head attention after each head computes its result?',['The heads are concatenated and passed through an output projection','Only the first head is kept','The head results are converted into token IDs'],0,'The per-head results are joined back to the model width and projected.'],
  ['Why use a residual connection around an attention or MLP sublayer?',['It replaces the attention weights','It adds the incoming representation to the sublayer output, providing a direct information path','It changes the vocabulary size'],1,'The residual path preserves a direct route for information and supports optimisation of deep networks.'],
  ['What does the position-wise MLP do in a Transformer block?',['Mixes information across future token positions','Processes each token position independently across its feature dimensions','Performs tokenisation'],1,'Attention mixes information across sequence positions. The MLP then transforms features independently at each position.']
-]
+]};
 function copyCode(id, button){
   const code = document.getElementById(id).innerText;
   const original = button.textContent;
