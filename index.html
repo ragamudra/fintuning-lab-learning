@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Fine-Tuning Learning Dashboard</title>
+<style>
+:root{--ink:#1b2433;--muted:#667085;--line:#e5e9f0;--bg:#f5f7fb;--card:#fff;--blue:#465bd8;--pale:#edf0ff;--green:#16845b;--amber:#98600e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#172554,#465bd8);color:#fff;padding:32px 22px}header>div,main{max-width:1050px;margin:auto}header small{letter-spacing:.13em;text-transform:uppercase;color:#d9e0ff;font-weight:750}h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:8px 0}header p{color:#e1e7ff;max-width:720px;margin:0}
+main{padding:22px 16px 50px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 20px #18284a0b}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:26px}.bar{height:8px;background:#e9edf5;border-radius:20px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#20a47b)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.tab,.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.tab{background:#fff;border:1px solid var(--line);color:var(--ink)}.tab.active,.btn{background:var(--blue);color:#fff}.view{display:none}.view.active{display:block}.muted{color:var(--muted)}h2{margin:0 0 7px;font-size:21px}h3{margin:20px 0 8px}.sessions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.session{cursor:pointer}.session:hover{border-color:#aab5f5}.tag{display:inline-block;border-radius:30px;padding:3px 9px;background:#eef1f6;color:#475467;font-size:11px;font-weight:800}.tag.done{background:#e5f5ee;color:var(--green)}.tag.pending{background:#fff3df;color:var(--amber)}.bigscore{font-size:25px;font-weight:850;margin-top:12px}.concept{padding:12px 14px;background:#f7f8fc;border:1px solid var(--line);border-radius:10px;margin:9px 0}.todo{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.todo:last-child{border:0}.todo input{margin-top:5px;accent-color:var(--blue)}pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:10px;overflow:auto;font-size:13px}.q{padding:13px 0;border-bottom:1px solid var(--line)}.q strong{display:block;margin-bottom:7px}.option{display:flex;gap:8px;padding:5px 7px;border-radius:7px}.option:hover{background:#f4f6fb}.option input{accent-color:var(--blue)}.feedback{display:none;margin:7px 0 0;padding:8px;border-radius:8px;font-size:13px}.feedback.show{display:block}.correct{background:#e8f6ee;color:#126344}.incorrect{background:#fff0f0;color:#963c3c}.btn.secondary{background:#edf0f6;color:#344054}.btn.danger{background:#fff0f0;color:#a33}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.callout{border-left:4px solid var(--blue);background:#f0f2ff;padding:12px 14px;margin:12px 0;border-radius:0 9px 9px 0}.note{width:100%;min-height:100px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid var(--line);padding:10px}th{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.sessions{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div><small>Personal study tracker · Modules 1–3</small><h1>LLM Fine-Tuning Learning Dashboard</h1><p>A hands-on record of your concepts, lab experiments, quiz scores and notes. Progress is saved in this browser on this device.</p></div></header>
+<main>
+<section class="stats">
+ <div class="stat"><span>Overall completion</span><b id="pct">0%</b><div class="bar"><i id="bar"></i></div></div>
+ <div class="stat"><span>Recorded quiz score</span><b>4.5/6</b><span>Sessions 1 and 2</span></div>
+ <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/14</b></div>
+ <div class="stat"><span>Sessions completed</span><b id="sessioncount">2/3</b><span>Session 3 awaiting assessment</span></div>
+</section>
+<nav><button class="tab active" data-view="overview">Overview</button><button class="tab" data-view="s1">Session 1</button><button class="tab" data-view="s2">Session 2</button><button class="tab" data-view="s3">Session 3</button><button class="tab" data-view="record">Scores & notes</button></nav>
+<section class="view active" id="overview">
+ <div class="card"><h2>Your learning record</h2><p class="muted">Initial scores are reconstructed from our discussion, not from a fresh quiz attempt.</p><div class="sessions">
+  <div class="card session" data-open="s1"><span class="tag done">Complete</span><h3>1. Tensors & parameters</h3><div class="bigscore">2.5/3</div><p class="muted">Your answer identified weights; bias is trainable too.</p></div>
+  <div class="card session" data-open="s2"><span class="tag done">Complete · revise</span><h3>2. Learning & backpropagation</h3><div class="bigscore">2/3</div><p class="muted">Revisit why gradients are cleared between batches.</p></div>
+  <div class="card session" data-open="s3"><span class="tag pending">In progress</span><h3>3. Tokenisation & embeddings</h3><div class="bigscore">—</div><p class="muted">Experiments introduced; knowledge check is pending.</p></div>
+ </div></div>
+ <div class="card" style="margin-top:14px"><h2>Recommended next actions</h2>
+ <label class="todo"><input type="checkbox" class="todoCheck" data-id="t1">Revisit why <code>optimizer.zero_grad()</code> is needed.</label>
+ <label class="todo"><input type="checkbox" class="todoCheck" data-id="t2">Run the Qwen tokenizer experiments in Colab.</label>
+ <label class="todo"><input type="checkbox" class="todoCheck" data-id="t3">Inspect a toy <code>nn.Embedding</code> layer and its output shape.</label>
+ <label class="todo"><input type="checkbox" class="todoCheck" data-id="t4">Complete the Session 3 knowledge check.</label>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Scoring notes</h2><p class="muted">Session 1: 2.5/3 because “weights” was partly correct but omitted bias. Session 2: 2/3; you explained learning rate and backpropagation correctly, then we reviewed gradient clearing. Session 3 has not yet been assessed. New quizzes below are tracked separately and do not overwrite these original scores.</p></div>
+</section>
+<section class="view" id="s1"><div class="card"><span class="tag done">Recorded score: 2.5/3</span><h2 style="margin-top:10px">Session 1 · Tensors & trainable parameters</h2><p class="muted">Understand the data structures and parameters used by neural networks.</p>
+ <div class="concept"><b>Tensor:</b> A multidimensional numerical structure used for inputs, activations and parameters.</div><div class="concept"><b>Shape:</b> The size along each dimension. A matrix with 2 rows and 3 columns has shape <code>[2, 3]</code>.</div><div class="concept"><b>Trainable parameters:</b> Weights and biases that can be updated during training when gradients are enabled and they are included in the optimizer.</div>
+ <h3>Lab checklist</h3>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s1a">Created scalar, vector and matrix tensors; inspected shape and ndim.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s1b">Ran tensor addition and matrix multiplication.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s1c">Created <code>nn.Linear(2, 1)</code> and inspected weight and bias.</label>
+ <h3>Knowledge check</h3><div id="quiz1"></div><div class="actions"><button class="btn" onclick="grade(1)">Check answers</button><button class="btn secondary" onclick="resetQuiz(1)">Reset</button></div><div class="callout" id="result1" hidden></div>
+ </div></section>
+<section class="view" id="s2"><div class="card"><span class="tag done">Recorded score: 2/3</span><h2 style="margin-top:10px">Session 2 · Learning, loss & backpropagation</h2><p class="muted">Follow how a model predicts, measures error and updates parameters.</p>
+ <div class="concept"><b>Forward pass:</b> Inputs move through the model to produce predictions.</div><div class="concept"><b>Loss:</b> A numerical measure of prediction error; training aims to minimise it.</div><div class="concept"><b>Backward pass:</b> <code>loss.backward()</code> computes gradients for trainable parameters.</div><div class="concept"><b>Optimizer:</b> <code>optimizer.step()</code> applies parameter updates using gradients and learning rate.</div><div class="concept"><b>Gradient clearing:</b> <code>optimizer.zero_grad()</code> clears gradients accumulated from previous backward passes. PyTorch accumulates gradients by default.</div>
+ <h3>Typical training loop</h3><pre>for inputs, targets in dataloader:
+    optimizer.zero_grad()
+    predictions = model(inputs)
+    loss = loss_fn(predictions, targets)
+    loss.backward()
+    optimizer.step()</pre>
+ <h3>Lab checklist</h3><label class="todo"><input type="checkbox" class="exp" data-id="s2a">Ran a forward pass through a small neural network.</label><label class="todo"><input type="checkbox" class="exp" data-id="s2b">Calculated loss with a loss function such as MSE.</label><label class="todo"><input type="checkbox" class="exp" data-id="s2c">Inspected gradients after <code>loss.backward()</code>.</label><label class="todo"><input type="checkbox" class="exp" data-id="s2d">Compared parameter values before and after <code>optimizer.step()</code>.</label>
+ <h3>Knowledge check</h3><div id="quiz2"></div><div class="actions"><button class="btn" onclick="grade(2)">Check answers</button><button class="btn secondary" onclick="resetQuiz(2)">Reset</button></div><div class="callout" id="result2" hidden></div>
+ </div></section>
+<section class="view" id="s3"><div class="card"><span class="tag pending">Awaiting assessment</span><h2 style="margin-top:10px">Session 3 · Tokenisation & embeddings</h2><p class="muted">Follow text as it becomes token IDs and then vectors that enter the model.</p>
+ <div class="concept"><b>Tokeniser:</b> Splits text into tokens according to the model's vocabulary and tokenisation rules.</div><div class="concept"><b>Token ID:</b> An integer identifier for a vocabulary entry. Its numeric value is not a measure of semantic meaning.</div><div class="concept"><b>Embedding:</b> A learned vector associated with a token ID, retrieved from the model's embedding matrix.</div>
+ <h3>Lab checklist</h3><label class="todo"><input type="checkbox" class="exp" data-id="s3a">Loaded Qwen3-0.6B tokenizer with <code>AutoTokenizer</code>.</label><label class="todo"><input type="checkbox" class="exp" data-id="s3b">Tokenised a sentence and inspected token strings.</label><label class="todo"><input type="checkbox" class="exp" data-id="s3c">Inspected token IDs using <code>tokenizer.encode()</code>.</label><label class="todo"><input type="checkbox" class="exp" data-id="s3d">Decoded token IDs back into text.</label><label class="todo"><input type="checkbox" class="exp" data-id="s3e">Compared token counts for two sentences.</label><label class="todo"><input type="checkbox" class="exp" data-id="s3f">Created a tiny <code>nn.Embedding</code> layer and inspected output shape.</label><label class="todo"><input type="checkbox" class="exp" data-id="s3g">Optionally loaded Qwen3-0.6B and inspected its input embedding matrix.</label>
+ <h3>Tokenizer experiment</h3><pre>from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+text = "The customer has missed three EMI payments."
+
+tokens = tokenizer.tokenize(text)
+token_ids = tokenizer.encode(text)
+print(tokens)
+print(token_ids)
+print(tokenizer.decode(token_ids))</pre>
+ <div class="callout"><b>Precision on embeddings:</b> The embedding matrix is initialised when the model is created and its values are learned during training. At inference, token IDs retrieve rows from the trained matrix. The tokenizer itself does not generate embedding vectors.</div>
+ <h3>Knowledge check</h3><div id="quiz3"></div><div class="actions"><button class="btn" onclick="grade(3)">Check answers</button><button class="btn secondary" onclick="resetQuiz(3)">Reset</button></div><div class="callout" id="result3" hidden></div>
+ </div></section>
+<section class="view" id="record"><div class="card"><h2>Score history</h2><table><thead><tr><th>Session</th><th>Conversation score</th><th>Dashboard quiz</th><th>Status</th></tr></thead><tbody><tr><td>1 · Tensors</td><td>2.5 / 3</td><td id="score1">Not attempted</td><td>Complete</td></tr><tr><td>2 · Learning</td><td>2 / 3</td><td id="score2">Not attempted</td><td>Complete · revise</td></tr><tr><td>3 · Tokens</td><td>Not assessed</td><td id="score3">Not attempted</td><td>In progress</td></tr></tbody></table></div>
+ <div class="card" style="margin-top:14px"><h2>Your lab notes</h2><p class="muted">Notes are saved automatically in this browser.</p><textarea id="notes" class="note" placeholder="Record outputs, mistakes, insights or questions to revisit..."></textarea><div class="actions"><button class="btn secondary" onclick="exportProgress()">Export progress</button><button class="btn danger" onclick="clearProgress()">Clear saved progress</button></div></div>
+</section><footer>LLM Fine-Tuning Learning Dashboard · Sessions 1–3 · Saved locally in this browser</footer>
+</main>
+<script>
+const KEY='llm-finetuning-dashboard-v1';
+let state={checks:{},todos:{},scores:{},notes:''};
+const qs={
+1:[
+ ['What is the shape of a matrix with 2 rows and 3 columns?',['[2, 3]','[3, 2]','[5]'],0,'Shape lists the size of each dimension: 2 rows, 3 columns.'],
+ ['By default, which parameters in nn.Linear(2, 1) are trainable?',['Weights only','Bias only','Weights and bias'],2,'Both weights and bias are trainable parameters by default.'],
+ ['Why are tensors used in neural networks?',['Only to store text','To represent data and perform numerical computations','To increase context window'],1,'Tensors hold data and parameters and support neural network calculations.']
+],
+2:[
+ ['What can happen if the learning rate is too high?',['Training is guaranteed to improve faster','Updates may overshoot and training may become unstable','Gradients are no longer needed'],1,'Large updates can overshoot a minimum, oscillate or cause divergence.'],
+ ['What does loss.backward() do?',['Calculates gradients of the loss','Updates weights directly','Clears old gradients'],0,'Backward computes gradients. The optimizer step applies parameter updates.'],
+ ['Why call optimizer.zero_grad() in a typical training loop?',['To reset model weights','To clear gradients accumulated from previous backward passes','To reduce learning rate'],1,'PyTorch accumulates gradients by default, so clear them before calculating the next batch gradients.']
+],
+3:[
+ ['10 tokens each represented by a 1024-dimensional vector gives what shape (no batch dimension)?',['[10, 1024]','[1024, 10]','[10, 10]'],0,'Each of the 10 token IDs retrieves one vector of 1024 values.'],
+ ['Are token IDs numerical measurements of semantic meaning?',['Yes, larger IDs mean more meaning','No, they are vocabulary identifiers','They are attention scores'],1,'A token ID is an index into the vocabulary; its numeric magnitude has no inherent semantic meaning.'],
+ ['Where does the initial embedding vector used by a pre-trained model come from?',['A learned embedding matrix in the model','The tokenizer randomly generates a vector each time','The context window'],0,'The token ID selects a row from the model embedding matrix. Its values were learned during training.'],
+ ['Does the initial embedding alone fully represent a token meaning in its sentence?',['Yes, it is fully contextualised','No, transformer layers contextualise representations using surrounding tokens','Only the tokenizer adds context'],1,'Transformer layers, including attention, build contextual representations.']
+]};
+function renderQuiz(n){const root=document.getElementById('quiz'+n);root.innerHTML='';qs[n].forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<strong>'+(i+1)+'. '+q[0]+'</strong>'+q[1].map((a,j)=>'<label class="option"><input type="radio" name="q'+n+'_'+i+'" value="'+j+'"><span>'+a+'</span></label>').join('')+'<div class="feedback" id="fb'+n+'_'+i+'"></div>';root.appendChild(d)})}
+function grade(n){let correct=0,answered=0;qs[n].forEach((q,i)=>{const c=document.querySelector('input[name="q'+n+'_'+i+'"]:checked'),f=document.getElementById('fb'+n+'_'+i);f.className='feedback show';if(c){answered++;if(+c.value===q[2]){correct++;f.classList.add('correct');f.textContent='Correct. '+q[3]}else{f.classList.add('incorrect');f.textContent='Not quite. '+q[3]}}else{f.classList.add('incorrect');f.textContent='Not answered. '+q[3]}});const r=document.getElementById('result'+n);r.hidden=false;r.innerHTML='<b>Your score: '+correct+'/'+qs[n].length+'</b> · '+answered+' of '+qs[n].length+' answered.';state.scores[n]={score:correct,total:qs[n].length};save();renderScores()}
+function resetQuiz(n){qs[n].forEach((q,i)=>{document.querySelectorAll('input[name="q'+n+'_'+i+'"]').forEach(x=>x.checked=false);const f=document.getElementById('fb'+n+'_'+i);f.className='feedback';f.textContent=''});document.getElementById('result'+n).hidden=true}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));updateStats()}
+function load(){try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}document.querySelectorAll('.exp').forEach(x=>x.checked=!!state.checks[x.dataset.id]);document.querySelectorAll('.todoCheck').forEach(x=>x.checked=!!state.todos[x.dataset.id]);document.getElementById('notes').value=state.notes||'';renderScores();updateStats()}
+function renderScores(){[1,2,3].forEach(n=>{const el=document.getElementById('score'+n);if(el)el.textContent=state.scores[n]?state.scores[n].score+'/'+state.scores[n].total:'Not attempted'})}
+function updateStats(){const all=[...document.querySelectorAll('.exp')],done=all.filter(x=>state.checks[x.dataset.id]).length,todos=[...document.querySelectorAll('.todoCheck')],td=todos.filter(x=>state.todos[x.dataset.id]).length;const p=Math.round((done+td)/(all.length+todos.length)*100);document.getElementById('pct').textContent=p+'%';document.getElementById('bar').style.width=p+'%';document.getElementById('expcount').textContent=done+'/'+all.length;document.getElementById('sessioncount').textContent=(state.scores[3]?'3':'2')+'/3'}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.open)));
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.exp').forEach(x=>x.addEventListener('change',()=>{state.checks[x.dataset.id]=x.checked;save()}));document.querySelectorAll('.todoCheck').forEach(x=>x.addEventListener('change',()=>{state.todos[x.dataset.id]=x.checked;save()}));document.getElementById('notes').addEventListener('input',e=>{state.notes=e.target.value;save()});
+function exportProgress(){const a=document.createElement('a'),blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='llm-finetuning-progress.json';a.click();URL.revokeObjectURL(a.href)}
+function clearProgress(){if(confirm('Clear all saved checkmarks, quiz scores and notes in this browser?')){localStorage.removeItem(KEY);location.reload()}}
+[1,2,3].forEach(renderQuiz);load();
+</script></body></html>
