@@ -24,7 +24,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.tab,.btn{border:0;bo
 <section class="stats">
  <div class="stat"><span>Overall completion</span><b id="pct">0%</b><div class="bar"><i id="bar"></i></div></div>
  <div class="stat"><span>Recorded quiz score</span><b>4.5/6</b><span>Sessions 1 and 2</span></div>
- <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/24</b></div>
+ <div class="stat"><span>Lab experiments checked</span><b id="expcount">23/23</b></div>
  <div class="stat"><span>Sessions completed</span><b id="sessioncount">2/4</b><span>Sessions 3 and 4 awaiting assessment</span></div>
 </section>
 <nav>
@@ -67,7 +67,7 @@ print("scalar:", scalar, "shape:", scalar.shape, "ndim:", scalar.ndim)
 print("vector:", vector, "shape:", vector.shape, "ndim:", vector.ndim)
 print("matrix:\\n", matrix, "shape:", matrix.shape, "ndim:", matrix.ndim)</pre></div>
  <div class="callout"><b>What to notice:</b> scalar shape is <code>torch.Size([])</code>, vector shape is <code>torch.Size([3])</code>, and matrix shape is <code>torch.Size([2, 3])</code>.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s1a">Completed Exercise 1 and identified each tensor's shape and number of dimensions.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s1a" checked>Completed Exercise 1 and identified each tensor's shape and number of dimensions.</label>
 
  <h3>Exercise 2 · Tensor arithmetic and matrix multiplication</h3>
  <p class="muted">Addition happens element by element. The <code>@</code> operator performs matrix multiplication.</p>
@@ -81,7 +81,7 @@ b = torch.tensor([[10, 20],
 print("Element-wise addition:\\n", a + b)
 print("Matrix multiplication:\\n", a @ b)</pre></div>
  <div class="callout"><b>Expected output:</b> Addition gives <code>[[11, 22], [33, 44]]</code>. Matrix multiplication gives <code>[[70, 100], [150, 220]]</code>.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s1b">Completed Exercise 2 and distinguished element-wise addition from matrix multiplication.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s1b" checked>Completed Exercise 2 and distinguished element-wise addition from matrix multiplication.</label>
 
  <h3>Exercise 3 · Inspect a trainable layer</h3>
  <p class="muted">A linear layer maps 2 input features to 1 output feature. Inspect both its weight and bias, then pass a small batch through it.</p>
@@ -101,8 +101,12 @@ predictions = layer(sample_batch)
 print("input shape:", sample_batch.shape)
 print("output shape:", predictions.shape)</pre></div>
  <div class="callout"><b>Expected shapes:</b> weight is <code>[1, 2]</code>, bias is <code>[1]</code>, input batch is <code>[2, 2]</code>, and output is <code>[2, 1]</code>. Both weight and bias have <code>requires_grad=True</code> by default.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s1c">Completed Exercise 3 and confirmed that both weights and bias are trainable by default.</label>
- <h3>Knowledge check</h3><div id="quiz1"></div><div class="actions"><button class="btn" onclick="grade(1)">Check answers</button><button class="btn secondary" onclick="resetQuiz(1)">Reset</button></div><div class="callout" id="result1" hidden></div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s1c" checked>Completed Exercise 3 and confirmed that both weights and bias are trainable by default.</label>
+ <h3>Knowledge check</h3><div id="quiz1">
+<div class="q"><strong>1. What is the shape of a matrix with 2 rows and 3 columns?</strong><label class="option"><input type="radio" name="q1_0" value="0"><span>[2, 3]</span></label><label class="option"><input type="radio" name="q1_0" value="1"><span>[3, 2]</span></label><label class="option"><input type="radio" name="q1_0" value="2"><span>[5]</span></label><div class="feedback" id="fb1_0"></div></div>
+<div class="q"><strong>2. By default, which parameters in nn.Linear(2, 1) are trainable?</strong><label class="option"><input type="radio" name="q1_1" value="0"><span>Weights only</span></label><label class="option"><input type="radio" name="q1_1" value="1"><span>Bias only</span></label><label class="option"><input type="radio" name="q1_1" value="2"><span>Weights and bias</span></label><div class="feedback" id="fb1_1"></div></div>
+<div class="q"><strong>3. Why are tensors used in neural networks?</strong><label class="option"><input type="radio" name="q1_2" value="0"><span>Only to store text</span></label><label class="option"><input type="radio" name="q1_2" value="1"><span>To represent data and perform numerical computations</span></label><label class="option"><input type="radio" name="q1_2" value="2"><span>To increase context window</span></label><div class="feedback" id="fb1_2"></div></div>
+</div><div class="actions"><button class="btn" onclick="grade(1)">Check answers</button><button class="btn secondary" onclick="resetQuiz(1)">Reset</button></div><div class="callout" id="result1" hidden></div>
  </div></section>
 <section class="view" id="s2"><div class="card"><span class="tag done">Recorded score: 2/3</span><h2 style="margin-top:10px">Session 2 · Learning, loss & backpropagation</h2><p class="muted">Follow how a model predicts, measures error and updates parameters.</p>
  <div class="concept"><b>Forward pass:</b> Inputs move through the model to produce predictions.</div><div class="concept"><b>Loss:</b> A numerical measure of prediction error; training aims to minimise it.</div><div class="concept"><b>Backward pass:</b> <code>loss.backward()</code> computes gradients for trainable parameters.</div><div class="concept"><b>Optimizer:</b> <code>optimizer.step()</code> applies parameter updates using gradients and learning rate.</div><div class="concept"><b>Gradient clearing:</b> <code>optimizer.zero_grad()</code> clears gradients accumulated from previous backward passes. PyTorch accumulates gradients by default.</div>
@@ -137,7 +141,7 @@ print("Predictions:\\n", predictions)
 print("Input shape:", inputs.shape)
 print("Prediction shape:", predictions.shape)</pre></div>
  <div class="callout"><b>Expected shape:</b> input is <code>[3, 2]</code>; prediction is <code>[3, 1]</code>. The prediction values depend on the layer parameters.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s2a">Completed Exercise 1 and verified one prediction per input row.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s2a" checked>Completed Exercise 1 and verified one prediction per input row.</label>
 
  <h3>Exercise 2 · Calculate the loss</h3>
  <p class="muted">The target values are the answers we want the model to learn. Mean Squared Error (MSE) measures the average squared difference between predictions and targets.</p>
@@ -158,7 +162,7 @@ print("Predictions:\\n", predictions)
 print("Targets:\\n", targets)
 print("MSE loss:", loss.item())</pre></div>
  <div class="callout"><b>What to notice:</b> loss is a single number. It quantifies the current prediction error; the model has not updated its weights yet.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s2b">Completed Exercise 2 and identified loss as the scalar error measure.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s2b" checked>Completed Exercise 2 and identified loss as the scalar error measure.</label>
 
  <h3>Exercise 3 · Run backpropagation and inspect gradients</h3>
  <p class="muted">The backward pass calculates gradients. It does not update parameters by itself.</p>
@@ -181,7 +185,7 @@ for name, parameter in model.named_parameters():
     print(name, "gradient shape:", parameter.grad.shape)
     print("gradient norm:", parameter.grad.norm().item())</pre></div>
  <div class="callout"><b>What to notice:</b> after <code>loss.backward()</code>, trainable parameters have gradients in <code>parameter.grad</code>. Those gradients describe how the loss changes with each parameter.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s2c">Completed Exercise 3 and inspected gradients after <code>loss.backward()</code>.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s2c" checked>Completed Exercise 3 and inspected gradients after <code>loss.backward()</code>.</label>
 
  <h3>Exercise 4 · Let the optimizer update parameters</h3>
  <p class="muted">Compare a weight before and after one optimizer step. The optimizer applies the update using the gradients already calculated.</p>
@@ -209,7 +213,7 @@ print("Loss:", loss.item())
 print("Weights changed:", not torch.equal(weight_before, weight_after))
 print("Weight change size:", (weight_after - weight_before).norm().item())</pre></div>
  <div class="callout"><b>What to notice:</b> the weight should change after the optimizer step. <code>loss.backward()</code> computes gradients; <code>optimizer.step()</code> uses them to update the parameters.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s2d">Completed Exercise 4 and confirmed that the optimizer changed the weights.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s2d" checked>Completed Exercise 4 and confirmed that the optimizer changed the weights.</label>
 
  <h3>Exercise 5 · See gradient accumulation and clear it</h3>
  <p class="muted">PyTorch adds new gradients to existing <code>.grad</code> values. This experiment runs backward twice without clearing, then clears the gradients.</p>
@@ -237,7 +241,7 @@ print("Gradient after second backward:", model.weight.grad)
 model.zero_grad()
 print("Gradient after clearing:", model.weight.grad)</pre></div>
  <div class="callout"><b>What to notice:</b> the second gradient is added to the first. After <code>model.zero_grad()</code>, the gradient becomes <code>None</code>. In a typical training loop, call <code>optimizer.zero_grad()</code> before each new backward pass.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s2e">Completed Exercise 5 and observed gradient accumulation and clearing.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s2e" checked>Completed Exercise 5 and observed gradient accumulation and clearing.</label>
 
  <h3>Putting it together · A complete mini training loop</h3>
  <p class="muted">This final cell combines the forward pass, loss, backward pass, gradient clearing and optimizer update.</p>
@@ -271,8 +275,12 @@ for epoch in range(1, 101):
 
 print("Final predictions:\\n", model(inputs).detach())</pre></div>
  <div class="callout"><b>Experiment:</b> run it and observe how loss changes. The exact values depend on initialisation and settings; the purpose is to see the full training sequence working end to end.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s2f">Completed the full mini training loop and observed the loss across epochs.</label>
- <h3>Knowledge check</h3><div id="quiz2"></div><div class="actions"><button class="btn" onclick="grade(2)">Check answers</button><button class="btn secondary" onclick="resetQuiz(2)">Reset</button></div><div class="callout" id="result2" hidden></div>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s2f" checked>Completed the full mini training loop and observed the loss across epochs.</label>
+ <h3>Knowledge check</h3><div id="quiz2">
+<div class="q"><strong>1. What can happen if the learning rate is too high?</strong><label class="option"><input type="radio" name="q2_0" value="0"><span>Training is guaranteed to improve faster</span></label><label class="option"><input type="radio" name="q2_0" value="1"><span>Updates may overshoot and training may become unstable</span></label><label class="option"><input type="radio" name="q2_0" value="2"><span>Gradients are no longer needed</span></label><div class="feedback" id="fb2_0"></div></div>
+<div class="q"><strong>2. What does loss.backward() do?</strong><label class="option"><input type="radio" name="q2_1" value="0"><span>Calculates gradients of the loss</span></label><label class="option"><input type="radio" name="q2_1" value="1"><span>Updates weights directly</span></label><label class="option"><input type="radio" name="q2_1" value="2"><span>Clears old gradients</span></label><div class="feedback" id="fb2_1"></div></div>
+<div class="q"><strong>3. Why call optimizer.zero_grad() in a typical training loop?</strong><label class="option"><input type="radio" name="q2_2" value="0"><span>To reset model weights</span></label><label class="option"><input type="radio" name="q2_2" value="1"><span>To clear gradients accumulated from previous backward passes</span></label><label class="option"><input type="radio" name="q2_2" value="2"><span>To reduce learning rate</span></label><div class="feedback" id="fb2_2"></div></div>
+</div><div class="actions"><button class="btn" onclick="grade(2)">Check answers</button><button class="btn secondary" onclick="resetQuiz(2)">Reset</button></div><div class="callout" id="result2" hidden></div>
  </div></section>
 <section class="view" id="s3"><div class="card"><span class="tag pending">Awaiting assessment</span><h2 style="margin-top:10px">Session 3 · Tokenisation & embeddings</h2><p class="muted">Follow text as it becomes token IDs and then vectors that enter the model.</p>
  <div class="concept"><b>Tokeniser:</b> Splits text into tokens according to the model's vocabulary and tokenisation rules.</div><div class="concept"><b>Token ID:</b> An integer identifier for a vocabulary entry. Its numeric value is not a measure of semantic meaning.</div><div class="concept"><b>Embedding:</b> A learned vector associated with a token ID, retrieved from the model's embedding matrix.</div>
@@ -287,7 +295,7 @@ tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
 
 print("Tokenizer loaded:", MODEL_ID)
 print("Vocabulary size:", tokenizer.vocab_size)</pre></div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s3a">Completed Exercise 1 and loaded the Qwen tokenizer.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s3a" checked>Completed Exercise 1 and loaded the Qwen tokenizer.</label>
 
  <h3>Exercise 2 · Convert a sentence into token strings</h3>
  <p class="muted">Tokenisation splits the text into pieces from the model's vocabulary. A token can be a word, part of a word, punctuation or whitespace-related piece.</p>
@@ -298,7 +306,7 @@ tokens = tokenizer.tokenize(text)
 print("Original text:", text)
 print("Tokens:", tokens)
 print("Number of tokens:", len(tokens))</pre></div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s3b">Completed Exercise 2 and inspected the token strings.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s3b" checked>Completed Exercise 2 and inspected the token strings.</label>
 
  <h3>Exercise 3 · Inspect token IDs and map IDs back to tokens</h3>
  <p class="muted">Each token string has an integer ID in the tokenizer vocabulary. The ID is an identifier, not a numerical measure of meaning.</p>
@@ -310,7 +318,7 @@ print("Token IDs:", token_ids)
 print("Tokens from IDs:", tokens_from_ids)
 print("Number of IDs:", len(token_ids))</pre></div>
  <div class="callout"><b>What to notice:</b> there is one token ID for each token in the encoded sequence. Do not infer that ID 500 is more meaningful than ID 100.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s3c">Completed Exercise 3 and inspected token IDs and their corresponding tokens.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s3c" checked>Completed Exercise 3 and inspected token IDs and their corresponding tokens.</label>
 
  <h3>Exercise 4 · Decode token IDs back into text</h3>
  <p class="muted">Decoding performs the reverse mapping from token IDs back into readable text.</p>
@@ -323,7 +331,7 @@ print("Original:", text)
 print("Decoded:", decoded_text)
 print("Same text:", text == decoded_text)</pre></div>
  <div class="callout"><b>What to notice:</b> decoded text should reproduce the original sentence for this example because we encoded it without adding special tokens.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s3d">Completed Exercise 4 and decoded token IDs back into text.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s3d" checked>Completed Exercise 4 and decoded token IDs back into text.</label>
 
  <h3>Exercise 5 · Compare token counts</h3>
  <p class="muted">Token count depends on the tokenizer and exact wording, not simply the number of words or characters.</p>
@@ -338,7 +346,7 @@ for sentence in sentences:
     print("Token count:", len(ids))
     print("Tokens:", tokenizer.convert_ids_to_tokens(ids))</pre></div>
  <div class="callout"><b>Experiment:</b> compare the counts. Then rewrite a sentence using abbreviations or numbers and see how the token count changes.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s3e">Completed Exercise 5 and compared token counts for different sentences.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s3e" checked>Completed Exercise 5 and compared token counts for different sentences.</label>
 
  <h3>Exercise 6 · Create a tiny embedding layer in PyTorch</h3>
  <p class="muted">An embedding layer is a lookup table. It maps each integer token ID to a vector of learned parameters.</p>
@@ -358,7 +366,7 @@ print("Output shape:", vectors.shape)
 # Same ID retrieves the same row from this embedding table
 print("ID 4 vector:", embedding(torch.tensor([4])))</pre></div>
  <div class="callout"><b>Expected shape:</b> 3 token IDs, each represented by 4 numbers, produces <code>[3, 4]</code>. The values are initialised parameters in this toy layer; they have not been trained to carry useful language meaning.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s3f">Completed Exercise 6 and confirmed the embedding output shape.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s3f" checked>Completed Exercise 6 and confirmed the embedding output shape.</label>
 
  <h3>Exercise 7 · Inspect Qwen's actual input embedding matrix (optional)</h3>
  <p class="muted">This loads the 0.6B model, so use a Colab runtime with enough RAM. It may take a little time to download model weights.</p>
@@ -385,10 +393,15 @@ one_token_id = torch.tensor([100])
 one_vector = embedding_layer(one_token_id)
 print("One token vector shape:", one_vector.shape)</pre></div>
  <div class="callout"><b>What to notice:</b> the embedding matrix has one row per vocabulary entry and one column per embedding dimension. The token ID selects a row. The tokenizer provides IDs; the model's embedding layer provides vectors.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s3g">Completed Exercise 7 or consciously skipped the optional full-model load.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s3g" checked>Completed Exercise 7 or consciously skipped the optional full-model load.</label>
  <div class="callout"><b>Important distinction:</b> the embedding matrix is initialised when the model is created and its values are learned during training. At inference, token IDs retrieve rows from the trained matrix. The tokenizer itself does not generate embedding vectors.</div>
  <div class="callout"><b>Precision on embeddings:</b> The embedding matrix is initialised when the model is created and its values are learned during training. At inference, token IDs retrieve rows from the trained matrix. The tokenizer itself does not generate embedding vectors.</div>
- <h3>Knowledge check</h3><div id="quiz3"></div><div class="actions"><button class="btn" onclick="grade(3)">Check answers</button><button class="btn secondary" onclick="resetQuiz(3)">Reset</button></div><div class="callout" id="result3" hidden></div>
+ <h3>Knowledge check</h3><div id="quiz3">
+<div class="q"><strong>1. 10 tokens each represented by a 1024-dimensional vector gives what shape (no batch dimension)?</strong><label class="option"><input type="radio" name="q3_0" value="0"><span>[10, 1024]</span></label><label class="option"><input type="radio" name="q3_0" value="1"><span>[1024, 10]</span></label><label class="option"><input type="radio" name="q3_0" value="2"><span>[10, 10]</span></label><div class="feedback" id="fb3_0"></div></div>
+<div class="q"><strong>2. Are token IDs numerical measurements of semantic meaning?</strong><label class="option"><input type="radio" name="q3_1" value="0"><span>Yes, larger IDs mean more meaning</span></label><label class="option"><input type="radio" name="q3_1" value="1"><span>No, they are vocabulary identifiers</span></label><label class="option"><input type="radio" name="q3_1" value="2"><span>They are attention scores</span></label><div class="feedback" id="fb3_1"></div></div>
+<div class="q"><strong>3. Where does the initial embedding vector used by a pre-trained model come from?</strong><label class="option"><input type="radio" name="q3_2" value="0"><span>A learned embedding matrix in the model</span></label><label class="option"><input type="radio" name="q3_2" value="1"><span>The tokenizer randomly generates a vector each time</span></label><label class="option"><input type="radio" name="q3_2" value="2"><span>The context window</span></label><div class="feedback" id="fb3_2"></div></div>
+<div class="q"><strong>4. Does the initial embedding alone fully represent a token meaning in its sentence?</strong><label class="option"><input type="radio" name="q3_3" value="0"><span>Yes, it is fully contextualised</span></label><label class="option"><input type="radio" name="q3_3" value="1"><span>No, transformer layers contextualise representations using surrounding tokens</span></label><label class="option"><input type="radio" name="q3_3" value="2"><span>Only the tokenizer adds context</span></label><div class="feedback" id="fb3_3"></div></div>
+</div><div class="actions"><button class="btn" onclick="grade(3)">Check answers</button><button class="btn secondary" onclick="resetQuiz(3)">Reset</button></div><div class="callout" id="result3" hidden></div>
  </div></section>
 <section class="view" id="s4"><div class="card">
  <span class="tag pending" id="session4tag">Ready to study</span>
@@ -417,7 +430,7 @@ fields = [
 for field in fields:
     print(f"{field}: {getattr(config, field, 'not present')}")</pre></div>
  <div class="callout"><b>Interpretation:</b> hidden size is the model representation width; layers is the number of repeated Transformer blocks; attention heads is the number of query heads; key/value heads can be fewer in grouped-query attention; intermediate size is the MLP's expanded width.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s4a">Completed Exercise 1 and identified the main configuration fields.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4a" checked>Completed Exercise 1 and identified the main configuration fields.</label>
 
  <h3>Exercise 2 · Build single-head self-attention</h3>
  <p class="muted">Start with four tokens. Each token has eight input features. Three separate Linear layers create Query, Key and Value representations. For clarity, each projection produces six output features.</p>
@@ -463,7 +476,7 @@ print("Attention output:", attention_output.shape)</pre></div>
  <div class="callout"><b>Expected shapes:</b> X <code>[4, 8]</code>; Q, K and V each <code>[4, 6]</code>; scores and weights <code>[4, 4]</code>; attention output <code>[4, 6]</code>.</div>
  <div class="concept"><b>What nn.Linear(8, 6) means:</b> it creates six output calculators, each with eight input weights. PyTorch stores its weight matrix as <code>[6, 8]</code> and applies its transpose in the calculation: <code>[4, 8] @ [8, 6] = [4, 6]</code>. The layer and its randomly initialised parameters are created at the <code>nn.Linear(...)</code> line. Calling <code>q_layer(X)</code> performs the forward calculation; it does not create a new matrix.</div>
  <div class="concept"><b>Q, K and V intuition:</b> Query is what a token is looking for; Key is what a token offers for matching; Value is the information contributed. Queries are compared with keys. The resulting weights mix the values.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s4b">Completed Exercise 2 and checked the Q/K/V, weight and attention shapes.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4b" checked>Completed Exercise 2 and checked the Q/K/V, weight and attention shapes.</label>
 
  <h3>Exercise 3 · Add causal masking</h3>
  <p class="muted">For next-token prediction, a token must not use information from future positions. The mask blocks future scores before softmax.</p>
@@ -495,7 +508,7 @@ print("Future-position weights (must be zero):")
 print(causal_weights.masked_select(future_mask))</pre></div>
  <div class="callout"><b>Why negative infinity?</b> Softmax uses exponentiation. Since <code>exp(-inf) = 0</code>, a blocked position receives zero weight. Replacing a score with zero would not block it because <code>exp(0) = 1</code>. The original <code>scores</code> tensor is unchanged; <code>masked_scores</code> is a new tensor.</div>
  <div class="callout"><b>Allowed attention:</b> token 1 can see token 1; token 2 can see tokens 1–2; token 3 can see tokens 1–3; token 4 can see tokens 1–4.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s4c">Completed Exercise 3 and confirmed future-token attention weights are zero.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4c" checked>Completed Exercise 3 and confirmed future-token attention weights are zero.</label>
 
  <h3>Exercise 4 · Convert single-head into multi-head attention</h3>
  <p class="muted">Now we keep the same input and the same three separate projection layers, but divide their six output features across two attention heads. Each head performs its own attention calculation.</p>
@@ -541,7 +554,7 @@ print("Combined output:", combined_output.shape)
 print("Final attention output:", attention_output.shape)</pre></div>
  <div class="callout"><b>Expected shapes:</b> Q, K and V after splitting <code>[2, 4, 3]</code>; scores and weights <code>[2, 4, 4]</code>; head outputs <code>[2, 4, 3]</code>; combined output <code>[4, 6]</code>; final attention output <code>[4, 8]</code>.</div>
  <div class="concept"><b>What changed?</b> One head uses all six projected features. Two heads use three features each. The heads calculate attention independently; their outputs are concatenated and projected back to eight features. The number of heads and the number of output calculators are separate parameters.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s4d">Completed Exercise 4 and verified the two-head shapes.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4d" checked>Completed Exercise 4 and verified the two-head shapes.</label>
 
  <h3>Exercise 5 · LayerNorm and the first residual connection</h3>
  <p class="muted">A pre-normalisation Transformer applies LayerNorm to the input before attention. After attention, it adds the attention output to the original, unnormalised input.</p>
@@ -579,7 +592,7 @@ print("Original input:", X.shape)
 print("Attention output:", attention_output.shape)
 print("After first residual:", X_after_attention.shape)</pre></div>
  <div class="concept"><b>Why the residual?</b> Attention adds information gathered from other tokens. The residual connection preserves a direct path for the original representation: <code>X_after_attention = X + attention_output</code>. Both tensors must have the same shape for element-wise addition.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s4e">Completed Exercise 5 and understood LayerNorm, gamma/beta and the first residual connection.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4e" checked>Completed Exercise 5 and understood LayerNorm, gamma/beta and the first residual connection.</label>
 
  <h3>Exercise 6 · MLP and the second residual connection</h3>
  <p class="muted">The MLP transforms features within each token independently. We first normalise the representation, expand its feature width, apply GELU, reduce it back to the model width, and add the result through a second residual connection.</p>
@@ -611,7 +624,7 @@ print("Input to MLP:", X_after_attention.shape)
 print("MLP output:", mlp_output.shape)
 print("Transformer block output:", block_output.shape)</pre></div>
  <div class="concept"><b>Why add the MLP output?</b> The MLP learns a feature transformation. The second residual addition lets that transformation update the existing representation instead of replacing it. Attention mixes information across tokens; the MLP transforms features within each token.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s4f">Completed Exercise 6 and understood the MLP dimensions and second residual connection.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4f" checked>Completed Exercise 6 and understood the MLP dimensions and second residual connection.</label>
 
  <h3>Exercise 7 · Run the complete Transformer block</h3>
  <p class="muted">Now run all the operations together in one self-contained cell. This is a forward-pass test with randomly initialised parameters; it does not train the model or calculate a loss.</p>
@@ -710,7 +723,7 @@ assert torch.allclose(future_weights, torch.zeros_like(future_weights))
 
 print("All checks passed!")</pre></div>
  <div class="callout"><b>Success criteria:</b> input and final output are both <code>[2, 4, 8]</code>; Q/K/V after splitting are <code>[2, 2, 4, 3]</code>; attention weights are <code>[2, 2, 4, 4]</code>; maximum future attention weight is zero.</div>
- <label class="todo"><input type="checkbox" class="exp" data-id="s4g">Completed Exercise 7 and passed both shape and causal-mask assertions.</label>
+ <label class="todo"><input type="checkbox" class="exp" data-id="s4g" checked>Completed Exercise 7 and passed both shape and causal-mask assertions.</label>
 
  <h3>Knowledge check · Session 4</h3>
  <p class="muted">Six questions covering Linear dimensions, attention shapes, causal masking, multi-head splitting, LayerNorm and the Transformer block.</p>
@@ -722,7 +735,7 @@ print("All checks passed!")</pre></div>
 <div class="q"><strong>5. What happens when nn.LayerNorm(8) is applied to an input of shape [4, 8]?</strong><label class="option"><input type="radio" name="q4_4" value="0"><span>Each token’s eight features are normalised independently; gamma and beta are learnable</span></label><label class="option"><input type="radio" name="q4_4" value="1"><span>Each feature is normalised across all four tokens; there are no learnable parameters</span></label><label class="option"><input type="radio" name="q4_4" value="2"><span>The tensor changes to shape [4, 1]</span></label><div class="feedback" id="fb4_4"></div></div>
 <div class="q"><strong>6. What is the role of the MLP and second residual connection in a Transformer block?</strong><label class="option"><input type="radio" name="q4_5" value="0"><span>The MLP mixes information across tokens, and the residual replaces the input</span></label><label class="option"><input type="radio" name="q4_5" value="1"><span>The MLP transforms features within each token, and its output is added to the representation entering the MLP</span></label><label class="option"><input type="radio" name="q4_5" value="2"><span>The MLP performs tokenisation, and the residual changes the vocabulary size</span></label><div class="feedback" id="fb4_5"></div></div>
 </div>
- <div class="actions"><button class="btn" onclick="grade(4)">Check answers</button><button class="btn secondary" onclick="resetQuiz(4)">Reset</button></div>
+  <div class="actions"><button class="btn" onclick="grade(4)">Check answers</button><button class="btn secondary" onclick="resetQuiz(4)">Reset</button></div>
  <div class="callout" id="result4" hidden></div>
  </div></section>
 <section class="view" id="notebook"><div class="card">
@@ -731,12 +744,17 @@ print("All checks passed!")</pre></div>
 <p>New cross-session concepts and clarifications can be added here as the course progresses.</p>
 </div></section>
 <section class="view" id="record"><div class="card"><h2>Score history</h2><table><thead><tr><th>Session</th><th>Conversation score</th><th>Dashboard quiz</th><th>Status</th></tr></thead><tbody><tr><td>1 · Tensors</td><td>2.5 / 3</td><td id="score1">Not attempted</td><td>Complete</td></tr><tr><td>2 · Learning</td><td>2 / 3</td><td id="score2">Not attempted</td><td>Complete · revise</td></tr><tr><td>3 · Tokens</td><td>Not assessed</td><td id="score3">Not attempted</td><td>In progress</td></tr><tr><td>4 · Transformers</td><td>Not assessed</td><td id="score4">Not attempted</td><td>In progress</td></tr></tbody></table></div>
+ <div class="card" style="margin-top:14px"><h2>Earlier conversation assessments</h2>
+ <p><b>Session 1 · 2.5/3:</b> You identified weights as trainable; the missing point was that bias is trainable too.</p>
+ <p><b>Session 2 · 2/3:</b> Your explanations of learning rate and backpropagation were correct. The point to revisit was why gradients are cleared between batches with <code>optimizer.zero_grad()</code>.</p>
+ <p class="muted">These are the scores and feedback recorded from our earlier discussions. The dashboard quizzes below are separate attempts, so their options are left unanswered until you select them.</p>
+ </div>
  <div class="card" style="margin-top:14px"><h2>Your lab notes</h2><p class="muted">Notes are saved automatically in this browser.</p><textarea id="notes" class="note" placeholder="Record outputs, mistakes, insights or questions to revisit..."></textarea><div class="actions"><button class="btn secondary" onclick="exportProgress()">Export progress</button><button class="btn danger" onclick="clearProgress()">Clear saved progress</button></div></div>
 </section><footer>LLM Fine-Tuning Learning Dashboard · Sessions 1–4 · Saved locally in this browser</footer>
 </main>
 <script>
 const KEY='llm-finetuning-dashboard-v1';
-let state={checks:{},todos:{},scores:{},notes:''};
+let state={checks:{},todos:{},scores:{},answers:{},notes:''};
 const qs={
 1:[
  ['What is the shape of a matrix with 2 rows and 3 columns?',['[2, 3]','[3, 2]','[5]'],0,'Shape lists the size of each dimension: 2 rows, 3 columns.'],
@@ -775,7 +793,7 @@ function renderQuiz(n){const root=document.getElementById('quiz'+n);root.innerHT
 function grade(n){let correct=0,answered=0;qs[n].forEach((q,i)=>{const c=document.querySelector('input[name="q'+n+'_'+i+'"]:checked'),f=document.getElementById('fb'+n+'_'+i);f.className='feedback show';if(c){answered++;if(+c.value===q[2]){correct++;f.classList.add('correct');f.textContent='Correct. '+q[3]}else{f.classList.add('incorrect');f.textContent='Not quite. '+q[3]}}else{f.classList.add('incorrect');f.textContent='Not answered. '+q[3]}});const r=document.getElementById('result'+n);r.hidden=false;r.innerHTML='<b>Your score: '+correct+'/'+qs[n].length+'</b> · '+answered+' of '+qs[n].length+' answered.';state.scores[n]={score:correct,total:qs[n].length};save();renderScores()}
 function resetQuiz(n){qs[n].forEach((q,i)=>{document.querySelectorAll('input[name="q'+n+'_'+i+'"]').forEach(x=>x.checked=false);const f=document.getElementById('fb'+n+'_'+i);f.className='feedback';f.textContent=''});document.getElementById('result'+n).hidden=true}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));updateStats()}
-function load(){try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}document.querySelectorAll('.exp').forEach(x=>x.checked=!!state.checks[x.dataset.id]);document.querySelectorAll('.todoCheck').forEach(x=>x.checked=!!state.todos[x.dataset.id]);document.getElementById('notes').value=state.notes||'';renderScores();updateStats()}
+function load(){try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}state.checks=state.checks||{};state.todos=state.todos||{};state.scores=state.scores||{};state.answers=state.answers||{};if(!state.exerciseCompletionSeeded){document.querySelectorAll('.exp').forEach(x=>state.checks[x.dataset.id]=true);state.exerciseCompletionSeeded=true}document.querySelectorAll('.exp').forEach(x=>x.checked=!!state.checks[x.dataset.id]);document.querySelectorAll('.todoCheck').forEach(x=>x.checked=!!state.todos[x.dataset.id]);Object.entries(state.answers).forEach(([n,answers])=>Object.entries(answers||{}).forEach(([i,value])=>{const input=document.querySelector('input[name="q'+n+'_'+i+'"][value="'+value+'"]');if(input)input.checked=true}));document.getElementById('notes').value=state.notes||'';renderScores();updateStats();save()}
 function renderScores(){[1,2,3,4].forEach(n=>{const el=document.getElementById('score'+n);if(el)el.textContent=state.scores[n]?state.scores[n].score+'/'+state.scores[n].total:'Not attempted'})}
 function updateStats(){const all=[...document.querySelectorAll('.exp')],done=all.filter(x=>state.checks[x.dataset.id]).length,todos=[...document.querySelectorAll('.todoCheck')],td=todos.filter(x=>state.todos[x.dataset.id]).length;const p=Math.round((done+td)/(all.length+todos.length)*100);document.getElementById('pct').textContent=p+'%';document.getElementById('bar').style.width=p+'%';document.getElementById('expcount').textContent=done+'/'+all.length;document.getElementById('sessioncount').textContent=(2+[3,4].filter(n=>!!state.scores[n]).length)+'/4';
 const s4tag=document.getElementById('session4tag');
@@ -783,10 +801,11 @@ const o4tag=document.getElementById('overview4tag');
 const o4score=document.getElementById('overview4score');
 if(state.scores[4]){s4tag.textContent='Quiz assessed';s4tag.className='tag done';o4tag.textContent='Assessed';o4tag.className='tag done';o4score.textContent=state.scores[4].score+'/'+state.scores[4].total+' quiz score'}
 }
+document.querySelectorAll('input[type="radio"]').forEach(x=>x.addEventListener('change',()=>{const m=x.name.match(/^q(\d+)_(\d+)$/);if(!m)return;state.answers[m[1]]=state.answers[m[1]]||{};state.answers[m[1]][m[2]]=Number(x.value);save()}));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.open)));
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.exp').forEach(x=>x.addEventListener('change',()=>{state.checks[x.dataset.id]=x.checked;save()}));document.querySelectorAll('.todoCheck').forEach(x=>x.addEventListener('change',()=>{state.todos[x.dataset.id]=x.checked;save()}));document.getElementById('notes').addEventListener('input',e=>{state.notes=e.target.value;save()});
 function exportProgress(){const a=document.createElement('a'),blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='llm-finetuning-progress.json';a.click();URL.revokeObjectURL(a.href)}
 function clearProgress(){if(confirm('Clear all saved checkmarks, quiz scores and notes in this browser?')){localStorage.removeItem(KEY);location.reload()}}
-[1,2,3].forEach(renderQuiz);load();
+load();
 </script></body></html>
