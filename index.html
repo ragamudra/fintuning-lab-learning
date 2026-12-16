@@ -27,7 +27,15 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.tab,.btn{border:0;bo
  <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/24</b></div>
  <div class="stat"><span>Sessions completed</span><b id="sessioncount">2/4</b><span>Sessions 3 and 4 awaiting assessment</span></div>
 </section>
-<nav><button class="tab active" data-view="overview">Overview</button><button class="tab" data-view="s1">Session 1</button><button class="tab" data-view="s2">Session 2</button><button class="tab" data-view="s3">Session 3</button><button class="tab" data-view="s4">Session 4</button><button class="tab" data-view="notebook">Concept notebook</button><button class="tab" data-view="record">Scores & notes</button></nav>
+<nav>
+<button type="button" class="tab active" data-view="overview" onclick="document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === this.dataset.view)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === this));">Overview</button>
+<button type="button" class="tab" data-view="s1" onclick="document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === this.dataset.view)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === this));">Session 1</button>
+<button type="button" class="tab" data-view="s2" onclick="document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === this.dataset.view)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === this));">Session 2</button>
+<button type="button" class="tab" data-view="s3" onclick="document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === this.dataset.view)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === this));">Session 3</button>
+<button type="button" class="tab" data-view="s4" onclick="document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === this.dataset.view)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === this));">Session 4</button>
+<button type="button" class="tab" data-view="notebook" onclick="document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === this.dataset.view)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === this));">Concept notebook</button>
+<button type="button" class="tab" data-view="record" onclick="document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === this.dataset.view)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === this));">Scores & notes</button>
+</nav>
 <section class="view active" id="overview">
  <div class="card"><h2>Your learning record</h2><p class="muted">Initial scores are reconstructed from our discussion, not from a fresh quiz attempt.</p><div class="sessions">
   <div class="card session" data-open="s1"><span class="tag done">Complete</span><h3>1. Tensors & parameters</h3><div class="bigscore">2.5/3</div><p class="muted">Your answer identified weights; bias is trainable too.</p></div>
