@@ -19,15 +19,15 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.tab,.btn{border:0;bo
 
 </style></head>
 <body>
-<header><div><small>Personal study tracker · Modules 1–4</small><h1>LLM Fine-Tuning Learning Dashboard</h1><p>A hands-on record of your concepts, lab experiments, quiz scores and notes. Progress is saved in this browser on this device.</p></div></header>
+<header><div><small>Personal study tracker · Modules 1–4</small><h1>LLM Fine-Tuning Learning Dashboard</h1><p>Use this conversation as your learning scratchpad. This site is the structured reference: sessions, runnable labs, explanations, quiz scores and notes. Progress is saved in this browser on this device.</p></div></header>
 <main>
 <section class="stats">
  <div class="stat"><span>Overall completion</span><b id="pct">0%</b><div class="bar"><i id="bar"></i></div></div>
  <div class="stat"><span>Recorded quiz score</span><b>4.5/6</b><span>Sessions 1 and 2</span></div>
- <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/23</b></div>
+ <div class="stat"><span>Lab experiments checked</span><b id="expcount">0/24</b></div>
  <div class="stat"><span>Sessions completed</span><b id="sessioncount">2/4</b><span>Sessions 3 and 4 awaiting assessment</span></div>
 </section>
-<nav><button class="tab active" data-view="overview">Overview</button><button class="tab" data-view="s1">Session 1</button><button class="tab" data-view="s2">Session 2</button><button class="tab" data-view="s3">Session 3</button><button class="tab" data-view="s4">Session 4</button><button class="tab" data-view="record">Scores & notes</button></nav>
+<nav><button class="tab active" data-view="overview">Overview</button><button class="tab" data-view="s1">Session 1</button><button class="tab" data-view="s2">Session 2</button><button class="tab" data-view="s3">Session 3</button><button class="tab" data-view="s4">Session 4</button><button class="tab" data-view="notebook">Concept notebook</button><button class="tab" data-view="record">Scores & notes</button></nav>
 <section class="view active" id="overview">
  <div class="card"><h2>Your learning record</h2><p class="muted">Initial scores are reconstructed from our discussion, not from a fresh quiz attempt.</p><div class="sessions">
   <div class="card session" data-open="s1"><span class="tag done">Complete</span><h3>1. Tensors & parameters</h3><div class="bigscore">2.5/3</div><p class="muted">Your answer identified weights; bias is trainable too.</p></div>
@@ -41,6 +41,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.tab,.btn{border:0;bo
  <label class="todo"><input type="checkbox" class="todoCheck" data-id="t3">Inspect a toy <code>nn.Embedding</code> layer and its output shape.</label>
  <label class="todo"><input type="checkbox" class="todoCheck" data-id="t4">Complete the Session 3 knowledge check.</label>
  </div>
+ <div class="card" style="margin-top:14px"><h2>How to use this learning space</h2><p class="muted"><b>Conversation = scratchpad:</b> paste code, outputs, screenshots and questions. Explore freely; no need to wait for a formal lesson. <b>GitHub Pages = learning library:</b> important explanations, corrected code, completed exercises and future modules are documented here. When a useful clarification emerges, add it to the relevant session or Concept notebook so it is available for revision.</p></div>
  <div class="card" style="margin-top:14px"><h2>Scoring notes</h2><p class="muted">Session 1: 2.5/3 because “weights” was partly correct but omitted bias. Session 2: 2/3; you explained learning rate and backpropagation correctly, then we reviewed gradient clearing. Session 3 has not yet been assessed. New quizzes below are tracked separately and do not overwrite these original scores.</p></div>
 </section>
 <section class="view" id="s1"><div class="card"><span class="tag done">Recorded score: 2.5/3</span><h2 style="margin-top:10px">Session 1 · Tensors & trainable parameters</h2><p class="muted">Understand the data structures and parameters used by neural networks.</p>
@@ -390,7 +391,69 @@ print("One token vector shape:", one_vector.shape)</pre></div>
  <div class="concept"><b>Q, K and V:</b> Query represents what a position is looking for; Key represents what each position offers for matching; Value is the information mixed into the output. Learned linear projections create Q, K and V from the input representations.</div>
  <div class="callout"><b>Scaled dot-product attention</b><br><code>Attention(Q, K, V) = softmax((Q × Kᵀ) / √dₖ) × V</code><br>The softmax turns similarity scores into weights. A causal mask blocks attention to future tokens before softmax is applied.</div>
 
- <h3>Exercise 1 · Inspect the Transformer configuration of Qwen</h3>
+ <h3>Beginner-friendly version · The same flow without a class or self</h3>
+<p class="muted">This is a single-cell alternative to the class-based implementation below. It uses ordinary variables so you can follow each transformation directly. It still uses <code>nn.Linear</code> because those are the learnable projections.</p>
+<div class="code-card"><div class="code-head"><b>One complete cell · Multi-head attention without a class</b><button class="copy-btn" onclick="copyCode('s4code8', this)">Copy code</button></div><pre id="s4code8">import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+torch.manual_seed(7)
+
+# 1. Dimensions
+batch_size = 2
+seq_len = 5
+d_model = 16
+n_heads = 4
+head_dim = d_model // n_heads
+
+# 2. Input: 2 batches, 5 tokens, 16 features
+x = torch.randn(batch_size, seq_len, d_model)
+
+# 3. One Linear layer produces 3 x 16 = 48 features
+qkv_layer = nn.Linear(d_model, 3 * d_model)
+qkv = qkv_layer(x)
+
+# 4. Split the 48 features into Q, K and V (16 each)
+Q, K, V = qkv.chunk(3, dim=-1)
+
+# 5. Split each 16-feature vector into 4 heads of 4 features
+Q = Q.reshape(batch_size, seq_len, n_heads, head_dim).permute(0, 2, 1, 3)
+K = K.reshape(batch_size, seq_len, n_heads, head_dim).permute(0, 2, 1, 3)
+V = V.reshape(batch_size, seq_len, n_heads, head_dim).permute(0, 2, 1, 3)
+
+# 6. Compare every query with every key
+scores = (Q @ K.transpose(-2, -1)) / math.sqrt(head_dim)
+
+# 7. Block future positions
+future_mask = torch.triu(
+    torch.ones(seq_len, seq_len, dtype=torch.bool),
+    diagonal=1
+)
+masked_scores = scores.masked_fill(future_mask, float("-inf"))
+
+# 8. Convert scores into weights, then combine values
+weights = F.softmax(masked_scores, dim=-1)
+attended = weights @ V
+
+# 9. Join the four heads back into 16 features
+attended = attended.transpose(1, 2).contiguous()
+attended = attended.reshape(batch_size, seq_len, d_model)
+
+# 10. Final learnable output projection
+out_proj = nn.Linear(d_model, d_model)
+output = out_proj(attended)
+
+print("Input:", x.shape)                    # [2, 5, 16]
+print("Q, K, V:", Q.shape, K.shape, V.shape) # each [2, 4, 5, 4]
+print("Scores:", masked_scores.shape)        # [2, 4, 5, 5]
+print("Weights:", weights.shape)             # [2, 4, 5, 5]
+print("Combined heads:", attended.shape)     # [2, 5, 16]
+print("Final output:", output.shape)         # [2, 5, 16]</pre></div>
+<div class="callout"><b>What nn.Linear is doing:</b> <code>nn.Linear(16, 48)</code> maps each token's 16 features to 48 learned features. Those 48 are split into Q, K and V, each with 16 features. After splitting into four heads, each head has four features. The final output projection maps the concatenated 16 features back to 16.</div>
+<label class="todo"><input type="checkbox" class="exp" data-id="s4h">Ran the complete attention flow without a class and checked the tensor shapes.</label>
+<p class="muted">You can skip the class-based implementation if object-oriented syntax distracts from the attention concepts. The later Transformer block example uses a class only to demonstrate reusable model structure.</p>
+<h3>Exercise 1 · Inspect the Transformer configuration of Qwen</h3>
  <p class="muted">This reads the model configuration without loading the full model weights. It helps connect the architecture terms to a real model.</p>
  <div class="code-card"><div class="code-head"><b>Colab cell 1 · Inspect Qwen3-0.6B configuration</b><button class="copy-btn" onclick="copyCode('s4code1', this)">Copy code</button></div><pre id="s4code1">!pip install -q transformers
 
@@ -615,6 +678,62 @@ assert torch.allclose(future_weights, torch.zeros_like(future_weights))</pre></d
  <div class="actions"><button class="btn" onclick="grade(4)">Check answers</button><button class="btn secondary" onclick="resetQuiz(4)">Reset</button></div>
  <div class="callout" id="result4" hidden></div>
  </div></section>
+<section class="view" id="notebook"><div class="card">
+<h2>Concept notebook · Questions we clarified together</h2>
+<p class="muted">The conversation is the learning scratchpad; this page captures the concepts worth keeping as a durable reference.</p>
+<h3>1. What does nn.Linear do?</h3>
+<div class="concept"><b>nn.Linear(in_features, out_features)</b> creates a learnable affine transformation: <code>y = xWᵀ + b</code>. It transforms each input vector using trainable weights and an optional bias.</div>
+<p>For <code>nn.Linear(16, 48)</code>, the weight shape is <code>[48, 16]</code>, the bias shape is <code>[48]</code>, and an input with shape <code>[2, 5, 16]</code> produces an output of shape <code>[2, 5, 48]</code>. Batch size and sequence length stay the same; only the feature dimension changes.</p>
+<div class="code-card"><div class="code-head"><b>Example · Inspect a Linear layer</b><button class="copy-btn" onclick="copyCode('notecode1', this)">Copy code</button></div><pre id="notecode1">import torch
+import torch.nn as nn
+
+layer = nn.Linear(16, 48)
+x = torch.randn(2, 5, 16)
+y = layer(x)
+
+print("Weight:", layer.weight.shape)  # [48, 16]
+print("Bias:", layer.bias.shape)      # [48]
+print("Input:", x.shape)              # [2, 5, 16]
+print("Output:", y.shape)             # [2, 5, 48]</pre></div>
+<div class="callout"><b>Remember:</b> nn.Linear does not perform attention. It transforms features. In self-attention, linear layers create the Query, Key and Value representations.</div>
+<h3>2. Why do we create Q, K and V from the same X?</h3>
+<p>Each token starts with one input representation. Three separate learned projections create three different views of that same representation.</p>
+<table><thead><tr><th>Representation</th><th>Intuition</th><th>Role</th></tr></thead><tbody>
+<tr><td><b>Query (Q)</b></td><td>What am I looking for?</td><td>Compared against keys.</td></tr>
+<tr><td><b>Key (K)</b></td><td>What do I offer that may be relevant?</td><td>Matched with queries.</td></tr>
+<tr><td><b>Value (V)</b></td><td>What information do I contribute?</td><td>Combined according to attention weights.</td></tr>
+</tbody></table>
+<div class="concept">Same token positions and same original input X; separate learned projections; different roles. Q and K determine relevance, while V carries the information that gets combined.</div>
+<p>The model learns these projections during training. In a pre-trained model such as Qwen, these weights have already been learned.</p>
+<h3>3. Scores, weights and causal masking are different things</h3>
+<ol>
+<li><b>Scores:</b> <code>Q @ K.T / sqrt(d_k)</code> calculates raw similarity scores. These can be positive or negative.</li>
+<li><b>Attention weights:</b> <code>softmax(scores)</code> turns each row into weights that sum to 1.</li>
+<li><b>Masked scores:</b> future positions are replaced by <code>-inf</code> before softmax.</li>
+<li><b>Causal weights:</b> softmax converts negative infinity into zero weights, preventing access to future tokens.</li>
+</ol>
+<div class="code-card"><div class="code-head"><b>Example · Keep original scores and make a masked copy</b><button class="copy-btn" onclick="copyCode('notecode2', this)">Copy code</button></div><pre id="notecode2"># scores already contains Q @ K.T / sqrt(d_k)
+
+masked_scores = scores.masked_fill(
+    future_mask,
+    float("-inf")
+)
+
+causal_weights = torch.softmax(masked_scores, dim=-1)
+
+# scores remains unchanged: masked_scores is a new tensor
+print("Original scores:\n", scores)
+print("Masked scores:\n", masked_scores)
+print("Causal weights:\n", causal_weights)</pre></div>
+<div class="callout"><b>Python detail:</b> <code>masked_scores = scores.masked_fill(...)</code> returns a new tensor. The original <code>scores</code> is unchanged. <code>masked_fill_()</code>, with a trailing underscore, is the in-place variant.</div>
+<p>For four positions, causal access follows this pattern:</p>
+<table><thead><tr><th>Query position</th><th>Allowed key positions</th><th>Blocked future positions</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>2, 3, 4</td></tr><tr><td>2</td><td>1, 2</td><td>3, 4</td></tr><tr><td>3</td><td>1, 2, 3</td><td>4</td></tr><tr><td>4</td><td>1, 2, 3, 4</td><td>None</td></tr></tbody></table>
+<h3>4. Why won't the decimal values always match?</h3>
+<p>Raw attention values depend on the input tensor X and projection weights. In the teaching exercises, these are randomly initialised. The random seed and the order in which random values are generated matter. Focus on the operations, tensor shapes, masking pattern and row sums—not memorising specific decimal values.</p>
+<h3>5. Why are we using code without self?</h3>
+<p>The class-based version uses <code>self</code> to store layers inside a reusable Python object. That is useful for production model code, but it is not required to understand attention. We use ordinary variables first; revisit classes when they become useful.</p>
+</div></section>
 <section class="view" id="record"><div class="card"><h2>Score history</h2><table><thead><tr><th>Session</th><th>Conversation score</th><th>Dashboard quiz</th><th>Status</th></tr></thead><tbody><tr><td>1 · Tensors</td><td>2.5 / 3</td><td id="score1">Not attempted</td><td>Complete</td></tr><tr><td>2 · Learning</td><td>2 / 3</td><td id="score2">Not attempted</td><td>Complete · revise</td></tr><tr><td>3 · Tokens</td><td>Not assessed</td><td id="score3">Not attempted</td><td>In progress</td></tr><tr><td>4 · Transformers</td><td>Not assessed</td><td id="score4">Not attempted</td><td>In progress</td></tr></tbody></table></div>
  <div class="card" style="margin-top:14px"><h2>Your lab notes</h2><p class="muted">Notes are saved automatically in this browser.</p><textarea id="notes" class="note" placeholder="Record outputs, mistakes, insights or questions to revisit..."></textarea><div class="actions"><button class="btn secondary" onclick="exportProgress()">Export progress</button><button class="btn danger" onclick="clearProgress()">Clear saved progress</button></div></div>
 </section><footer>LLM Fine-Tuning Learning Dashboard · Sessions 1–4 · Saved locally in this browser</footer>
